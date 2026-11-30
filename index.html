@@ -100,6 +100,22 @@ textarea.f{min-height:90px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .hide{display:none!important}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.dcard{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line)}
+.dpics{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:2px;background:var(--line)}
+.dpics button{border:0;padding:0;background:none;display:block}
+.dpics img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.dnopic{aspect-ratio:4/3;display:grid;place-items:center;color:var(--soft);font-size:14px;background:var(--bg)}
+.dbody{padding:14px 16px;display:grid;gap:4px}
+.dbody h3{font-size:19px;font-weight:500}
+.dmeta{color:var(--soft);font-size:14px}
+.dcost{font-family:Fredoka;font-weight:500;color:#c2410c;font-size:18px;white-space:nowrap}
+.dacts{display:flex;justify-content:flex-end;gap:4px;padding:0 8px 8px;margin-top:auto}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs div{position:relative}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}
+.thumbs button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:#d6336c;color:#fff;font-weight:700}
+.evpics{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.evpics img{width:90px;height:90px;object-fit:cover;border-radius:10px;margin:0}
 .nav{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap;position:relative;z-index:1}
 .nav a{color:#fff;text-decoration:none;font-weight:700;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.14);min-height:40px;display:inline-flex;align-items:center}
 .nav a:hover{background:rgba(255,255,255,.26)}
@@ -200,7 +216,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="vitals" id="vitals"></div>
    </div>
   </div>
-  <nav class="nav"><a href="#historia">Historia</a><a href="#vacunas">Vacunas</a><a href="#fotos">Fotos</a><a href="#ficha">Ficha</a></nav>
+  <nav class="nav"><a href="#historia">Historia</a><a href="#vacunas">Vacunas</a><a href="#danos">Daños</a><a href="#fotos">Fotos</a><a href="#ficha">Ficha</a></nav>
  </div>
 </header>
 
@@ -235,6 +251,14 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="shead"><h2>Historial de vacunas</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost hide" id="verCarnet">Ver carnet</button><button class="btn pri hide" data-new="vacuna" id="addVac">Agregar vacuna</button></div></div>
   <div class="vsum" id="vsum"></div>
   <div id="vtable"></div>
+ </div>
+</section>
+
+<section class="band alt" id="danos">
+ <div class="wrap">
+  <div class="shead"><h2>Daños</h2><button class="btn pri hide" id="addDano">Registrar daño</button></div>
+  <div class="vsum" id="dsum"></div>
+  <div class="dgrid" id="dgrid"></div>
  </div>
 </section>
 
@@ -290,6 +314,17 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <dialog id="dLight"><div class="dlg"><img id="lImg" alt=""><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b id="lCap"></b><div id="lDate" style="color:var(--soft);font-size:14px"></div></div><div class="dfoot"><button class="btn danger hide" id="lDel">Borrar foto</button><button class="btn ghost" data-close>Cerrar</button></div></div></div></dialog>
 
+<dialog id="dDano"><form class="dlg" id="fDano">
+ <h2 id="kTitle">Registrar daño</h2>
+ <label>¿Qué dañó?<input class="f" id="kQue" maxlength="120" required placeholder="Ej: Cojín de la sala, zapatos, cable del cargador"></label>
+ <div class="row2"><label>Fecha<input class="f" type="date" id="kFecha" required></label><label>Lugar de la casa<input class="f" id="kLugar" maxlength="80" placeholder="Ej: Sala, cuarto, patio"></label></div>
+ <label>Costo del daño (COP, opcional)<input class="f" type="number" min="0" step="100" id="kCosto"></label>
+ <label>Notas<textarea class="f" id="kNota" maxlength="2000" placeholder="Qué pasó, si se reparó o se reemplazó…"></textarea></label>
+ <label>Fotos (hasta 4)<input class="f" type="file" accept="image/*" multiple id="kFotos"></label>
+ <div class="thumbs" id="kThumbs"></div>
+ <div class="dfoot"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn pri" id="kSave">Guardar</button></div>
+</form></dialog>
+
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -310,7 +345,8 @@ const T={
  comida:{l:'Comida',c:'#a9732b',tit:'Qué comió o cambio de comida'},
  paseo:{l:'Paseo / juego',c:'#37b24d',tit:'Dónde o qué hicieron'},
  celo:{l:'Celo',c:'#e64980',tit:'Detalle (opcional)'},
- momento:{l:'Momento especial',c:'#ff8fb1',tit:'¿Qué pasó?'}
+ momento:{l:'Momento especial',c:'#ff8fb1',tit:'¿Qué pasó?'},
+ dano:{l:'Daño',c:'#c2410c',tit:'¿Qué dañó?'}
 };
 const MOOD={feliz:{l:'Feliz',c:'#40c057'},juguetona:{l:'Juguetón/a',c:'#fab005'},tranquila:{l:'Tranquilo/a',c:'#4dabf7'},cansada:{l:'Cansado/a',c:'#adb5bd'},triste:{l:'Triste',c:'#7950f2'},enferma:{l:'Enfermo/a',c:'#e03131'}};
 const $=id=>document.getElementById(id);
@@ -327,7 +363,7 @@ const pic=src=>src?'<img alt="" src="'+esc(src)+'">':paw;
 
 const app=initializeApp(firebaseConfig),fs=getFirestore(app),auth=getAuth(app);
 let user=null,dogs=[],dogId=null,prof={},items=[],fotos=[],editable=false,unsubs=[],listUnsub=null;
-let filt='todos',editId=null,photo=null,pPhoto=null,mood='',lightId=null,gPhoto=null,confirmFn=null,profNew=false,authMode='in';
+let kPics=[],kEdit=null,filt='todos',editId=null,photo=null,pPhoto=null,mood='',lightId=null,gPhoto=null,confirmFn=null,profNew=false,authMode='in';
 
 function show(v){for(const id of ['vAuth','vList','vDog','vMissing','vLoading'])$(id).classList.toggle('hide',id!==v);window.scrollTo(0,0)}
 const nm=()=>prof.nombre||'Tu perro';
@@ -392,8 +428,8 @@ function renderTL(){
   if(mk!==cur){html+='<div class="month">'+mk+'</div>';cur=mk}
   const t=T[i.tipo]||{l:i.tipo,c:'#868e96'},m=i.animo&&MOOD[i.animo];
   const head=(m?m.l:'')+(i.tipo==='peso'&&i.peso?i.peso+' kg':'')+(i.titulo?(m||i.peso?' · ':'')+i.titulo:'')||t.l;
-  const extra=[i.hora,i.vet,i.costo?money(i.costo):'',i.proxima&&t.prox?t.prox+': '+fmt(i.proxima):''].filter(Boolean).join(' · ');
-  html+='<div class="ev"><div class="day">'+d.getDate()+'<small>'+d.toLocaleDateString('es-CO',{weekday:'short'})+'</small></div><div><h3><span class="k" style="background:'+(m?m.c:t.c)+'">'+t.l+'</span>'+esc(head)+'</h3>'+(extra?'<p>'+esc(extra)+'</p>':'')+(i.nota?'<p>'+esc(i.nota)+'</p>':'')+(i.foto?'<img loading="lazy" alt="" src="'+esc(i.foto)+'">':'')+'</div>'+(editable?'<div class="acts"><button class="ib" title="Editar" data-ed="'+esc(i.id)+'">✎</button><button class="ib" title="Borrar" data-del="'+esc(i.id)+'">✕</button></div>':'')+'</div>';
+  const extra=[i.hora,i.lugar,i.vet,i.costo?money(i.costo):'',i.proxima&&t.prox?t.prox+': '+fmt(i.proxima):''].filter(Boolean).join(' · ');
+  html+='<div class="ev"><div class="day">'+d.getDate()+'<small>'+d.toLocaleDateString('es-CO',{weekday:'short'})+'</small></div><div><h3><span class="k" style="background:'+(m?m.c:t.c)+'">'+t.l+'</span>'+esc(head)+'</h3>'+(extra?'<p>'+esc(extra)+'</p>':'')+(i.nota?'<p>'+esc(i.nota)+'</p>':'')+(i.foto?'<img loading="lazy" alt="" src="'+esc(i.foto)+'">':'')+(i.fotos&&i.fotos.length?'<div class="evpics">'+i.fotos.map(s=>'<img loading="lazy" alt="" src="'+esc(s)+'">').join('')+'</div>':'')+'</div>'+(editable?'<div class="acts"><button class="ib" title="Editar" data-ed="'+esc(i.id)+'">✎</button><button class="ib" title="Borrar" data-del="'+esc(i.id)+'">✕</button></div>':'')+'</div>';
  }
  $('tl').innerHTML=html}
 function renderVac(){
@@ -413,12 +449,18 @@ function renderShare(){
  $('shareCard').classList.toggle('hide',!editable);if(!editable)return;
  $('shareOn').checked=!!prof.compartido;$('shareBox').classList.toggle('hide',!prof.compartido);
  $('shareUrl').value=location.origin+location.pathname+'?perro='+dogId}
+function renderDanos(){
+ const v=items.filter(i=>i.tipo==='dano');
+ const tot=v.reduce((s,i)=>s+(+i.costo||0),0);
+ $('dsum').innerHTML='<div><b>'+v.length+'</b><span>daños registrados</span></div><div><b>'+(tot?money(tot):'—')+'</b><span>costo total</span></div><div><b>'+(v.length?esc(fmt(v[0].fecha)):'—')+'</b><span>último daño</span></div>';
+ $('dgrid').innerHTML=v.length?v.map(i=>{const ps=i.fotos||[];return '<article class="dcard">'+(ps.length?'<div class="dpics">'+ps.map((s,n)=>'<button data-dpic="'+esc(i.id)+'|'+n+'"><img loading="lazy" alt="" src="'+esc(s)+'"></button>').join('')+'</div>':'<div class="dnopic">Sin fotos</div>')+'<div class="dbody"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3>'+esc(i.titulo||'Daño')+'</h3>'+(i.costo?'<span class="dcost">'+money(i.costo)+'</span>':'')+'</div><div class="dmeta">'+esc([fmt(i.fecha),i.lugar].filter(Boolean).join(' · '))+'</div>'+(i.nota?'<p style="margin:4px 0 0;white-space:pre-wrap">'+esc(i.nota)+'</p>':'')+'</div>'+(editable?'<div class="dacts"><button class="ib" title="Editar" data-ed="'+esc(i.id)+'">✎</button><button class="ib" title="Borrar" data-del="'+esc(i.id)+'">✕</button></div>':'')+'</article>'}).join(''):'<div class="empty" style="grid-column:1/-1">'+(editable?'Sin daños registrados. Cuando haga una travesura, regístrala aquí con fotos.':'Sin daños registrados.')+'</div>';
+}
 function renderDog(){
  document.title=nm()+' · Diario Canino';
- renderHero();renderUp();renderMoods();drawW();renderFicha();renderChips();renderTL();renderVac();renderGal();renderShare();
+ renderHero();renderUp();renderMoods();drawW();renderFicha();renderChips();renderTL();renderVac();renderDanos();renderGal();renderShare();
  $('mode').textContent=editable?'Tú puedes editar':'Solo lectura';
  $('backBtn').classList.toggle('hide',!user);
- for(const id of ['quickBand','editProfile','addVac','addFoto'])$(id).classList.toggle('hide',!editable);
+ for(const id of ['quickBand','editProfile','addVac','addFoto','addDano'])$(id).classList.toggle('hide',!editable);
 }
 
 function renderList(){
@@ -487,7 +529,7 @@ async function importGala(){
 }
 
 $('quick').innerHTML=Object.entries(T).map(([k,t])=>'<button class="qb" data-new="'+k+'"><span class="dot" style="background:'+t.c+'"></span><span class="lbl">'+t.l+'</span></button>').join('');
-$('eTipo').innerHTML=Object.entries(T).map(([k,t])=>'<option value="'+k+'">'+t.l+'</option>').join('');
+$('eTipo').innerHTML=Object.entries(T).filter(([k])=>k!=='dano').map(([k,t])=>'<option value="'+k+'">'+t.l+'</option>').join('');
 $('eAnimo').innerHTML=Object.entries(MOOD).map(([k,m])=>'<button type="button" data-m="'+k+'">'+m.l+'</button>').join('');
 function setMood(k){mood=k;for(const b of $('eAnimo').children){const on=b.dataset.m===k;b.classList.toggle('on',on);b.style.background=on?MOOD[b.dataset.m].c:'';b.style.borderColor=on?MOOD[b.dataset.m].c:''}}
 function shape(){const k=$('eTipo').value,t=T[k];
@@ -514,9 +556,11 @@ function openProf(isNew){profNew=isNew;const src=isNew?{}:prof;
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.new)openEntry(b.dataset.new);
+ if(b.dataset.new){if(b.dataset.new==='dano')openDano();else openEntry(b.dataset.new)}
  else if(b.dataset.f){filt=b.dataset.f;renderChips();renderTL()}
- else if(b.dataset.ed)openEntry(null,items.find(i=>i.id===b.dataset.ed));
+ else if(b.dataset.ed){const it=items.find(i=>i.id===b.dataset.ed);if(it?.tipo==='dano')openDano(it);else openEntry(null,it)}
+ else if(b.dataset.dpic){const [id,n]=b.dataset.dpic.split('|');const it=items.find(i=>i.id===id);if(it){lightId=null;$('lImg').src=it.fotos[+n];$('lImg').alt=it.titulo||'';$('lCap').textContent='Daño · '+(it.titulo||'');$('lDate').textContent=fmt(it.fecha);$('lDel').classList.add('hide');$('dLight').showModal()}}
+ else if(b.dataset.krm!==undefined){kPics.splice(+b.dataset.krm,1);renderThumbs()}
  else if(b.dataset.del){const it=items.find(i=>i.id===b.dataset.del);if(!it)return;const id=it.id;
   ask('¿Borrar este registro?',(T[it.tipo]?.l||'')+' del '+fmt(it.fecha)+(it.titulo?' — '+it.titulo:''),async()=>{try{await deleteDoc(doc(fs,'dogs',dogId,'registros',id));toast('Borrado')}catch(err){refused(err)}})}
  else if(b.dataset.m)setMood(b.dataset.m);
@@ -527,6 +571,20 @@ document.addEventListener('click',e=>{
  else if(b.hasAttribute('data-logout'))signOut(auth);
  else if(b.hasAttribute('data-close'))b.closest('dialog').close();
 });
+function renderThumbs(){$('kThumbs').innerHTML=kPics.map((s,n)=>'<div><img alt="" src="'+s+'"><button type="button" title="Quitar" data-krm="'+n+'">✕</button></div>').join('')}
+function openDano(it){kEdit=it||null;kPics=(it?.fotos||[]).slice();
+ $('kTitle').textContent=it?'Editar daño':'Registrar daño';$('kQue').value=it?.titulo||'';$('kFecha').value=it?.fecha||today();
+ $('kLugar').value=it?.lugar||'';$('kCosto').value=it?.costo||'';$('kNota').value=it?.nota||'';$('kFotos').value='';renderThumbs();$('dDano').showModal()}
+$('addDano').addEventListener('click',()=>openDano());
+$('kFotos').addEventListener('change',async e=>{const fs2=[...e.target.files];e.target.value='';
+ for(const f of fs2){if(kPics.length>=4){toast('Máximo 4 fotos por daño');break}try{kPics.push(await shrink(f,800))}catch{toast('No se pudo leer una foto')}}renderThumbs()});
+$('fDano').addEventListener('submit',async e=>{e.preventDefault();if(!dogId)return;
+ const d={tipo:'dano',fecha:$('kFecha').value,hora:'',titulo:$('kQue').value.trim(),lugar:$('kLugar').value.trim(),nota:$('kNota').value.trim(),fotos:kPics,creado:kEdit?.creado||Date.now()};
+ if($('kCosto').value)d.costo=+$('kCosto').value;
+ $('kSave').disabled=true;
+ try{const col=collection(fs,'dogs',dogId,'registros');await setDoc(kEdit?doc(col,kEdit.id):doc(col),d);$('dDano').close();toast('Daño guardado')}
+ catch(err){toast(err?.code==='invalid-argument'?'Las fotos pesan demasiado. Quita una e intenta de nuevo.':(err?.code==='permission-denied'?'No tienes permiso para editar':'No se pudo guardar, intenta de nuevo'))}
+ $('kSave').disabled=false});
 $('backBtn').addEventListener('click',()=>goList(true));
 $('cOk').addEventListener('click',async()=>{$('dConfirm').close();const f=confirmFn;confirmFn=null;if(f)await f()});
 $('eTipo').addEventListener('change',shape);
